@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>春天香坊 · 门店录入</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1c1812; --paper: #faf8f3; --cream: #f0ebe0;
+  --amber: #b87333; --amber-light: #f5e8d5; --amber-mid: #d4956a;
+  --sage: #6b7c5e; --red: #8b2e2e; --border: #ddd4c0;
+  --shadow: rgba(28,24,18,.1); --green: #2d6b47;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+/* ===== LOGIN ===== */
+#loginScreen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+  background-image: radial-gradient(ellipse at 30% 20%, #2d2618 0%, transparent 60%),
+                    radial-gradient(ellipse at 70% 80%, #1a2010 0%, transparent 60%);
+}
+.login-box { width: 340px; padding: 48px 36px; text-align: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; backdrop-filter: blur(10px); }
+.login-logo { font-family: 'Noto Serif SC', serif; font-size: 28px; color: #f0ebe0; letter-spacing: .12em; margin-bottom: 6px; }
+.login-sub { font-size: 11px; color: #8a7d6a; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 40px; }
+.login-box input { width: 100%; padding: 14px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; color: #f0ebe0; font-size: 16px; text-align: center; letter-spacing: .2em; outline: none; font-family: inherit; margin-bottom: 14px; transition: border-color .2s; }
+.login-box input:focus { border-color: var(--amber-mid); }
+.login-box input::placeholder { color: #4a4035; letter-spacing: .1em; }
+.btn-login { width: 100%; padding: 14px; background: var(--amber); color: #faf8f3; border: none; border-radius: 10px; font-size: 14px; font-weight: 500; letter-spacing: .1em; cursor: pointer; font-family: inherit; transition: all .2s; }
+.btn-login:hover { background: var(--amber-mid); }
+.login-err { color: #c87070; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+/* ===== APP ===== */
+#app { display: none; }
+.header { background: var(--ink); color: var(--paper); padding: 14px 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,.06); }
+.header-logo { font-family: 'Noto Serif SC', serif; font-size: 17px; letter-spacing: .06em; }
+.header-sub { font-size: 10px; color: #6a5e50; letter-spacing: .15em; text-transform: uppercase; margin-top: 2px; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.staff-badge { font-size: 11px; color: #8a7d6a; background: rgba(255,255,255,.05); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); }
+.btn-logout { background: none; border: none; color: #6a5e50; font-size: 18px; cursor: pointer; padding: 2px; }
+
+/* ===== TABS ===== */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cream); border-bottom: 1px solid var(--border); }
+.tab { padding: 11px 6px; text-align: center; font-size: 11px; font-weight: 500; color: #a09080; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; letter-spacing: .04em; }
+.tab.active { color: var(--amber); border-bottom-color: var(--amber); background: var(--paper); }
+.tab-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+/* ===== PANELS ===== */
+.panel { display: none; padding: 16px; padding-bottom: 40px; max-width: 640px; margin: 0 auto; }
+.panel.active { display: block; }
+
+.section-label { font-size: 10px; color: var(--sage); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ===== SEARCH ===== */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input { width: 100%; padding: 12px 16px 12px 42px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: white; color: var(--ink); outline: none; transition: border-color .2s; font-family: inherit; }
+.search-wrap input:focus { border-color: var(--amber); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #bbb; }
+.search-results { background: white; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; display: none; box-shadow: 0 4px 16px var(--shadow); }
+.result-item { padding: 11px 14px; border-bottom: 1px solid var(--cream); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .15s; }
+.result-item:last-child { border-bottom: none; }
+.result-item:hover { background: var(--cream); }
+.r-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--amber-light); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 13px; color: var(--amber); font-weight: 600; flex-shrink: 0; }
+.r-name { font-weight: 500; font-size: 14px; }
+.r-phone { font-size: 11px; color: #aaa; margin-top: 1px; }
+.r-dup { margin-left: auto; font-size: 10px; color: var(--red); font-weight: 500; }
+
+/* ===== MEMBER CARD ===== */
+.member-card { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; display: none; box-shadow: 0 2px 12px var(--shadow); }
+.member-card.show { display: block; }
+.mc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.mc-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--amber-light); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif SC', serif; font-size: 16px; color: var(--amber); font-weight: 600; }
+.mc-name { font-weight: 600; font-size: 15px; }
+.mc-phone { font-size: 11px; color: #999; margin-top: 2px; }
+.mc-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; border-top: 1px solid var(--cream); padding-top: 10px; }
+.stat-v { font-weight: 600; font-size: 14px; color: var(--amber); text-align: center; }
+.stat-l { font-size: 10px; color: #bbb; text-align: center; margin-top: 1px; letter-spacing: .04em; }
+.btn-clear { margin-left: auto; background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; }
+
+/* ===== FIELDS ===== */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; font-weight: 500; color: #999; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px; }
+.field label .req { color: var(--red); }
+.field input, .field textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: white; color: var(--ink); outline: none; transition: border-color .2s; font-family: inherit; }
+.field input:focus, .field textarea:focus { border-color: var(--amber); }
+.field textarea { resize: none; height: 72px; line-height: 1.5; }
+
+/* ===== CHIPS ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border); font-size: 13px; cursor: pointer; transition: all .15s; background: white; color: #666; position: relative; }
+.chip.sel { border-color: var(--amber); background: var(--amber-light); color: var(--amber); font-weight: 500; }
+.chip.sel::before { content: '✓'; position: absolute; left: 8px; }
+.chip.sel { padding-left: 28px; }
+
+/* ===== PRODUCTS ===== */
+.prod-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.prod-row input { flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: white; outline: none; font-family: inherit; transition: border-color .2s; }
+.prod-row input:focus { border-color: var(--amber); }
+.btn-rm { padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 10px; background: white; color: #ccc; font-size: 15px; cursor: pointer; }
+.btn-add-row { width: 100%; padding: 10px; border: 1.5px dashed var(--border); border-radius: 10px; background: none; color: var(--sage); font-size: 13px; cursor: pointer; font-family: inherit; margin-top: 2px; }
+
+/* ===== BUTTONS ===== */
+.btn-submit { width: 100%; padding: 14px; background: var(--ink); color: var(--paper); border: none; border-radius: 12px; font-size: 14px; font-weight: 500; letter-spacing: .06em; cursor: pointer; margin-top: 8px; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .2s; }
+.btn-submit:active { background: #333; transform: scale(.98); }
+.btn-submit:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.3); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+.btn-submit.loading .spinner { display: block; }
+.btn-submit.loading .btn-text { opacity: .6; }
+
+/* ===== MISC ===== */
+.info-box { background: var(--amber-light); border-radius: 10px; padding: 11px 13px; font-size: 13px; color: #7a5020; line-height: 1.5; margin-bottom: 14px; }
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink); color: white; padding: 12px 22px; border-radius: 30px; font-size: 14px; font-weight: 500; z-index: 999; transition: transform .35s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.err { background: var(--red); }
+.toast.ok { background: var(--green); }
+.hint { text-align: center; color: #ccc; font-size: 13px; padding: 28px 0; }
+
+/* ===== DASHBOARD ===== */
+.db-wrap { background: linear-gradient(135deg, #f5f1e8 0%, #ebe4d9 100%); padding: 16px; min-height: calc(100vh - 140px); }
+.db-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.db-stat { background: white; padding: 15px; border-radius: 10px; text-align: center; border-left: 4px solid var(--amber); }
+.db-num { font-size: 28px; font-weight: bold; color: var(--amber); }
+.db-label { font-size: 12px; color: #999; margin-top: 4px; }
+.db-sub { font-size: 10px; color: #ccc; margin-top: 2px; }
+.db-section-title { font-size: 14px; color: #333; font-weight: 600; margin: 16px 0 8px; }
+.db-card { background: white; padding: 12px 14px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.db-card-name { font-weight: 600; font-size: 14px; color: #333; }
+.db-card-meta { font-size: 12px; color: #999; margin-top: 3px; }
+.wa-btn { background: #25d366; color: white; padding: 7px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.db-empty { text-align: center; color: #999; padding: 30px 0; font-size: 13px; }
+
+/* ===== HISTORY ===== */
+.history-box { margin-top: 12px; border-top: 1px solid var(--cream); padding-top: 10px; display: none; }
+.history-title { font-size: 11px; color: #999; margin-bottom: 8px; font-weight: 500; letter-spacing: .1em; }
+.history-item { padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.history-date-amount { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 500; font-size: 13px; }
+.history-prod { color: #333; font-size: 12px; line-height: 1.5; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">春天香坊</div>
+    <div class="login-sub">门店录入系统</div>
+    <input type="password" id="pwInput" placeholder="输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-login" onclick="doLogin()">进入系统</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="header">
+    <div>
+      <div class="header-logo">春天香坊</div>
+      <div class="header-sub">门店录入系统</div>
+    </div>
+    <div class="header-right">
+      <div class="staff-badge" id="staffBadge">-</div>
+      <button class="btn-logout" onclick="doLogout()" title="登出">⏻</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard')"><span class="tab-icon">📊</span>控制台</div>
+    <div class="tab" onclick="switchTab('checkin')"><span class="tab-icon">🔍</span>查找/更新</div>
+    <div class="tab" onclick="switchTab('new')"><span class="tab-icon">✨</span>新会员</div>
+    <div class="tab" onclick="switchTab('order')"><span class="tab-icon">📦</span>预订</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard" style="padding:0;">
+    <div class="db-wrap" id="dbWrap">
+      <div style="text-align:center;color:#999;padding:40px 0;">加载中...</div>
+    </div>
+  </div>
+
+  <!-- CHECKIN -->
+  <div class="panel" id="panel-checkin">
+    <div class="section-label">搜索会员</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="ciSearch" placeholder="输入电话或姓名..." oninput="handleSearch(this.value,'ci')">
+    </div>
+    <div class="search-results" id="ciResults"></div>
+
+    <div class="member-card" id="memberCard">
+      <div class="mc-top">
+        <div class="mc-avatar" id="mcAv"></div>
+        <div><div class="mc-name" id="mcName"></div><div class="mc-phone" id="mcPhone"></div></div>
+        <button class="btn-clear" onclick="clearMember()">✕</button>
+      </div>
+      <div class="mc-stats">
+        <div><div class="stat-v" id="mcSpend">-</div><div class="stat-l">累计消费</div></div>
+        <div><div class="stat-v" id="mcVisits">-</div><div class="stat-l">到访次数</div></div>
+        <div><div class="stat-v" id="mcLast">-</div><div class="stat-l">最近购买</div></div>
+      </div>
+    </div>
+
+    <div class="history-box" id="ciHistory">
+      <div class="history-title">购买历史</div>
+      <div id="historyList"></div>
+      <div id="historyToggle" style="text-align:center;margin-top:6px;"></div>
+    </div>
+
+    <div id="ciForm" style="display:none">
+      <div class="section-label">更新记录</div>
+      <div class="field"><label>产品 / 喜好备注</label><textarea id="ciNote" placeholder="今日购买产品、客户喜好..."></textarea></div>
+      <div class="field">
+        <label>WhatsApp 状态</label>
+        <div class="chips" id="ciWa">
+          <div class="chip" onclick="toggleChip(this)">未发</div>
+          <div class="chip" onclick="toggleChip(this)">已发</div>
+          <div class="chip" onclick="toggleChip(this)">已加入社群</div>
+        </div>
+      </div>
+      <div class="section-label">客户用途</div>
+      <div class="chips" id="ciPurpose">
+        <div class="chip" onclick="toggleChip(this)">拜拜客户</div>
+        <div class="chip" onclick="toggleChip(this)">熏香客户</div>
+        <div class="chip" onclick="toggleChip(this)">预订客户</div>
+        <div class="chip" onclick="toggleChip(this)">需跟进</div>
+      </div>
+      <div class="section-label">产品兴趣</div>
+      <div class="chips" id="ciInterest">
+        <div class="chip" onclick="toggleChip(this)">沉香</div>
+        <div class="chip" onclick="toggleChip(this)">檀香</div>
+        <div class="chip" onclick="toggleChip(this)">草药香</div>
+        <div class="chip" onclick="toggleChip(this)">花香</div>
+        <div class="chip" onclick="toggleChip(this)">酥油灯</div>
+        <div class="chip" onclick="toggleChip(this)">香具</div>
+        <div class="chip" onclick="toggleChip(this)">施食</div>
+      </div>
+      <div class="field"><label>换了新电话？</label><input type="tel" id="ciNewPhone" placeholder="新电话（不换就留空）"></div>
+      <button class="btn-submit" id="btnCi" onclick="submitCheckin()"><div class="spinner"></div><span class="btn-text">💾 储存更新</span></button>
+    </div>
+    <div class="hint" id="ciHint">输入电话或姓名搜索会员</div>
+  </div>
+
+  <!-- NEW MEMBER -->
+  <div class="panel" id="panel-new">
+    <div class="info-box">✨ 新客户结单后立刻录入</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="newSearch" placeholder="先搜索确认是否已是会员..." oninput="handleSearch(this.value,'new')">
+    </div>
+    <div class="search-results" id="newResults"></div>
+    <div class="field"><label>姓名 <span class="req">*</span></label><input type="text" id="newName" placeholder="客户姓名" autocomplete="off"></div>
+    <div class="field"><label>电话号码 <span class="req">*</span></label><input type="tel" id="newPhone" placeholder="+601XXXXXXXX"></div>
+    <div class="field"><label>产品 / 喜好备注</label><textarea id="newNote" placeholder="喜欢沉香系列、素食者..."></textarea></div>
+    <div class="field">
+      <label>WhatsApp 状态</label>
+      <div class="chips" id="newWa">
+        <div class="chip" onclick="toggleChip(this)">未发</div>
+        <div class="chip" onclick="toggleChip(this)">已发</div>
+        <div class="chip" onclick="toggleChip(this)">已加入社群</div>
+      </div>
+    </div>
+    <div class="section-label">客户用途</div>
+    <div class="chips" id="newPurpose">
+      <div class="chip" onclick="toggleChip(this)">拜拜客户</div>
+      <div class="chip" onclick="toggleChip(this)">熏香客户</div>
+      <div class="chip" onclick="toggleChip(this)">预订客户</div>
+      <div class="chip" onclick="toggleChip(this)">需跟进</div>
+    </div>
+    <div class="section-label">产品兴趣</div>
+    <div class="chips" id="newInterest">
+      <div class="chip" onclick="toggleChip(this)">沉香</div>
+      <div class="chip" onclick="toggleChip(this)">檀香</div>
+      <div class="chip" onclick="toggleChip(this)">草药香</div>
+      <div class="chip" onclick="toggleChip(this)">花香</div>
+      <div class="chip" onclick="toggleChip(this)">酥油灯</div>
+      <div class="chip" onclick="toggleChip(this)">香具</div>
+      <div class="chip" onclick="toggleChip(this)">施食</div>
+    </div>
+    <button class="btn-submit" id="btnNw" onclick="submitNew()"><div class="spinner"></div><span class="btn-text">✨ 注册新会员</span></button>
+  </div>
+
+  <!-- ORDER -->
+  <div class="panel" id="panel-order">
+    <div class="info-box">📦 记录预订产品</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="resSearch" placeholder="搜索会员（选填）" oninput="handleSearch(this.value,'res')">
+    </div>
+    <div class="search-results" id="resResults"></div>
+    <div class="field"><label>客户姓名 <span class="req">*</span></label><input type="text" id="resName" placeholder="客户姓名" autocomplete="off"></div>
+    <div class="field"><label>客户电话</label><input type="tel" id="resPhone" placeholder="+601XXXXXXXX"></div>
+    <div class="section-label">预订产品</div>
+    <div id="prodRows">
+      <div class="prod-row">
+        <input type="text" placeholder="产品名称 / 数量" autocomplete="off">
+        <button class="btn-rm" onclick="rmRow(this)">－</button>
+      </div>
+    </div>
+    <button class="btn-add-row" onclick="addRow()">＋ 加一项</button>
+    <div class="field" style="margin-top:12px;"><label>预计到货日期</label><input type="date" id="resDueDate"></div>
+    <div class="field"><label>备注</label><textarea id="resNote" placeholder="帮留货、已付订金..."></textarea></div>
+    <div class="field">
+      <label>跟进状态</label>
+      <div class="chips" id="resSc">
+        <div class="chip sel" onclick="pickChip(this,'resSc')">待跟进</div>
+        <div class="chip" onclick="pickChip(this,'resSc')">已通知</div>
+        <div class="chip" onclick="pickChip(this,'resSc')">已取货</div>
+        <div class="chip" onclick="pickChip(this,'resSc')">已取消</div>
+      </div>
+    </div>
+    <button class="btn-submit" id="btnRes" onclick="submitRes()"><div class="spinner"></div><span class="btn-text">📦 储存预订</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+// ⚠️ 部署后把这里改成你的 Cloudflare Worker 网址
+const API_BASE = 'https://spring-crm-api.workers.dev';
+
+const PASSWORDS = { 'xuan': 'YuXuan', 'qing': 'ShiQing', 'cas': 'Cashier' };
+
+// ===== STATE =====
+let selectedMember = null;
+let searchTimer = null;
+let historyData = [];
+let historyExpanded = false;
+let dashboardLoaded = false;
+
+// ===== LOGIN =====
+function doLogin() {
+  const pw = document.getElementById('pwInput').value;
+  const staff = PASSWORDS[pw];
+  if (staff) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('staffBadge').textContent = staff;
+    loadDashboard();
+  } else {
+    document.getElementById('loginErr').textContent = '密码错误';
+    document.getElementById('pwInput').value = '';
+  }
+}
+
+function doLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pwInput').value = '';
+  dashboardLoaded = false;
+  clearMember();
+}
+
+// ===== TABS =====
+function switchTab(t) {
+  ['dashboard','checkin','new','order'].forEach((id, i) => {
+    document.getElementById('panel-'+id).classList.toggle('active', id===t);
+    document.querySelectorAll('.tab')[i].classList.toggle('active', id===t);
+  });
+  if (t === 'dashboard' && !dashboardLoaded) loadDashboard();
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  document.getElementById('dbWrap').innerHTML = '<div style="text-align:center;color:#999;padding:40px 0;">加载中...</div>';
+  try {
+    const res = await fetch(`${API_BASE}/api/dashboard`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderDashboard(data);
+    dashboardLoaded = true;
+  } catch (e) {
+    document.getElementById('dbWrap').innerHTML = `<div style="padding:20px;color:#c33;">❌ 加载失败: ${e.message}<br><small style="color:#999;">请检查 Worker 网址是否正确</small></div>`;
+  }
+}
+
+function renderDashboard(data) {
+  const { repurchaseCount, sleepingCount, repurchaseList, sleepingList } = data;
+
+  const waMsg = {
+    repurchase: '你好 😊 最近店里有一些新的天然香到货，想到你之前有购买过我们的香品，所以先通知你看看。有空也欢迎来店里坐坐、品香。',
+    sleeping:   '你好 😊 好久没见你来店里了。最近我们店里有一些新的天然香和拜拜香到货，想和你分享一下。有需要的话可以随时问我。'
+  };
+
+  function cardHTML(c, type) {
+    const phone = (c.phone || '').replace(/\D/g,'');
+    const waUrl = `https://wa.me/60${phone.slice(-10)}?text=${encodeURIComponent(waMsg[type])}`;
+    return `<div class="db-card">
+      <div>
+        <div class="db-card-name">${c.name || '-'}</div>
+        <div class="db-card-meta">📱 ${c.phone || '-'} · ${c.daysSincePurchase}天未购 · RM${c.totalSpending||0}</div>
+      </div>
+      <a href="${waUrl}" target="_blank" class="wa-btn">💬</a>
+    </div>`;
+  }
+
+  let html = `<div class="db-grid">
+    <div class="db-stat"><div class="db-num">${repurchaseCount}</div><div class="db-label">🔄 快回购客户</div><div class="db-sub">60-90天未购买</div></div>
+    <div class="db-stat"><div class="db-num">${sleepingCount}</div><div class="db-label">😴 沉睡客户</div><div class="db-sub">90天以上未购买</div></div>
+  </div>`;
+
+  if (repurchaseList.length > 0) {
+    html += `<div class="db-section-title">🔄 快回购客户（立即跟进）</div>`;
+    html += repurchaseList.map(c => cardHTML(c, 'repurchase')).join('');
+  }
+  if (sleepingList.length > 0) {
+    html += `<div class="db-section-title">😴 沉睡客户（温和唤醒）</div>`;
+    html += sleepingList.map(c => cardHTML(c, 'sleeping')).join('');
+  }
+  if (repurchaseList.length === 0 && sleepingList.length === 0) {
+    html += `<div class="db-empty">✨ 今日没有需要跟进的客户</div>`;
+  }
+
+  document.getElementById('dbWrap').innerHTML = html;
+}
+
+// ===== SEARCH =====
+function handleSearch(val, ctx) {
+  clearTimeout(searchTimer);
+  const q = val.trim();
+  const elId = ctx==='ci' ? 'ciResults' : ctx==='new' ? 'newResults' : 'resResults';
+  if (q.length < 2) { document.getElementById(elId).style.display='none'; return; }
+  searchTimer = setTimeout(() => doSearch(q, ctx), 400);
+}
+
+async function doSearch(q, ctx) {
+  const elId = ctx==='ci' ? 'ciResults' : ctx==='new' ? 'newResults' : 'resResults';
+  try {
+    const res = await fetch(`${API_BASE}/api/members/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    renderResults(data.results || [], elId, ctx);
+  } catch(e) { showToast('搜索失败', true); }
+}
+
+function renderResults(records, elId, ctx) {
+  const el = document.getElementById(elId);
+  if (!records.length) { el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = records.map(r => `
+    <div class="result-item" onclick='selectM(${JSON.stringify(JSON.stringify(r))}, "${ctx}")'>
+      <div class="r-avatar">${(r.name||'?').charAt(0).toUpperCase()}</div>
+      <div><div class="r-name">${r.name||'-'}</div><div class="r-phone">${r.phone||''}</div></div>
+      ${ctx==='new' ? '<div class="r-dup">已有</div>' : ''}
+    </div>`).join('');
+}
+
+function selectM(jsonStr, ctx) {
+  const r = JSON.parse(jsonStr);
+  if (ctx === 'ci') {
+    selectedMember = r;
+    document.getElementById('mcAv').textContent = (r.name||'?').charAt(0).toUpperCase();
+    document.getElementById('mcName').textContent = r.name || '-';
+    document.getElementById('mcPhone').textContent = r.phone || '';
+    document.getElementById('mcSpend').textContent = r.totalSpending ? 'RM'+parseFloat(r.totalSpending).toFixed(0) : '-';
+    document.getElementById('mcVisits').textContent = r.visits || '-';
+    document.getElementById('mcLast').textContent = r.lastPurchase || '-';
+    document.getElementById('memberCard').classList.add('show');
+    document.getElementById('ciForm').style.display = 'block';
+    document.getElementById('ciHint').style.display = 'none';
+    document.getElementById('ciResults').style.display = 'none';
+    document.getElementById('ciSearch').value = '';
+    loadHistory(r.phone);
+  } else if (ctx === 'new') {
+    document.getElementById('newName').value = r.name || '';
+    document.getElementById('newPhone').value = r.phone || '';
+    document.getElementById('newResults').style.display = 'none';
+    document.getElementById('newSearch').value = '';
+  } else {
+    document.getElementById('resName').value = r.name || '';
+    document.getElementById('resPhone').value = r.phone || '';
+    document.getElementById('resResults').style.display = 'none';
+    document.getElementById('resSearch').value = '';
+  }
+}
+
+// ===== HISTORY =====
+async function loadHistory(phone) {
+  historyData = [];
+  historyExpanded = false;
+  document.getElementById('ciHistory').style.display = 'none';
+  try {
+    const res = await fetch(`${API_BASE}/api/members/history?phone=${encodeURIComponent(phone)}`);
+    const data = await res.json();
+    historyData = data.records || [];
+    renderHistory();
+  } catch(e) {}
+}
+
+function renderHistory() {
+  const box = document.getElementById('ciHistory');
+  if (!historyData.length) { box.style.display='none'; return; }
+  box.style.display = 'block';
+  const show = historyExpanded ? historyData : historyData.slice(0, 5);
+  document.getElementById('historyList').innerHTML = show.map(r => `
+    <div class="history-item">
+      <div class="history-date-amount">
+        <span>${r.date||'-'}</span>
+        <span style="color:var(--amber);">${r.amount ? 'RM'+r.amount : '-'}</span>
+      </div>
+      <div class="history-prod">${r.product||'-'}</div>
+    </div>`).join('');
+  const tog = document.getElementById('historyToggle');
+  tog.style.display = historyData.length > 5 ? 'block' : 'none';
+  tog.innerHTML = historyData.length > 5 ? `<button style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;text-decoration:underline;" onclick="toggleHistory()">${historyExpanded ? '收起' : '查看全部 ('+historyData.length+'笔)'}</button>` : '';
+}
+
+function toggleHistory() { historyExpanded = !historyExpanded; renderHistory(); }
+
+// ===== CHECKIN =====
+async function submitCheckin() {
+  if (!selectedMember) return;
+  const btn = document.getElementById('btnCi');
+  setLoading(btn, true);
+  try {
+    const body = {
+      recordId: selectedMember.id,
+      updates: {
+        note:     document.getElementById('ciNote').value.trim(),
+        phone:    document.getElementById('ciNewPhone').value.trim(),
+        waStatus: getChipValues('ciWa')[0] || '',
+        purpose:  getChipValues('ciPurpose'),
+        interest: getChipValues('ciInterest'),
+      }
+    };
+    const res = await fetch(`${API_BASE}/api/members/update`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('保存失败');
+    showToast('✅ 记录已更新', false, true);
+    dashboardLoaded = false;
+    clearMember();
+  } catch(e) { showToast('失败：'+e.message, true); }
+  finally { setLoading(btn, false); }
+}
+
+function clearMember() {
+  selectedMember = null;
+  historyData = [];
+  document.getElementById('memberCard').classList.remove('show');
+  document.getElementById('ciForm').style.display = 'none';
+  document.getElementById('ciHint').style.display = 'block';
+  document.getElementById('ciSearch').value = '';
+  document.getElementById('ciHistory').style.display = 'none';
+  document.getElementById('ciNote').value = '';
+  document.getElementById('ciNewPhone').value = '';
+  document.getElementById('ciWa').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  document.getElementById('ciPurpose').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  document.getElementById('ciInterest').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+}
+
+// ===== NEW MEMBER =====
+async function submitNew() {
+  const name  = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  if (!name) { showToast('请输入姓名', true); return; }
+  if (!phone) { showToast('请输入电话', true); return; }
+  const btn = document.getElementById('btnNw');
+  setLoading(btn, true);
+  try {
+    const body = {
+      name, phone,
+      note:     document.getElementById('newNote').value.trim(),
+      waStatus: getChipValues('newWa')[0] || '',
+      purpose:  getChipValues('newPurpose'),
+      interest: getChipValues('newInterest'),
+    };
+    const res = await fetch(`${API_BASE}/api/members/create`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('注册失败');
+    showToast('✨ 新会员已注册', false, true);
+    document.getElementById('newName').value = '';
+    document.getElementById('newPhone').value = '';
+    document.getElementById('newNote').value = '';
+    document.getElementById('newSearch').value = '';
+    document.getElementById('newResults').style.display = 'none';
+    document.getElementById('newWa').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+    document.getElementById('newPurpose').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+    document.getElementById('newInterest').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  } catch(e) { showToast('失败：'+e.message, true); }
+  finally { setLoading(btn, false); }
+}
+
+// ===== RESERVATION =====
+async function submitRes() {
+  const name = document.getElementById('resName').value.trim();
+  if (!name) { showToast('请输入客户姓名', true); return; }
+  const btn = document.getElementById('btnRes');
+  setLoading(btn, true);
+  try {
+    const products = Array.from(document.querySelectorAll('#prodRows input')).map(i=>i.value.trim()).filter(Boolean);
+    const body = {
+      name,
+      phone:   document.getElementById('resPhone').value.trim(),
+      products,
+      note:    document.getElementById('resNote').value.trim(),
+      dueDate: document.getElementById('resDueDate').value,
+      status:  document.querySelector('#resSc .chip.sel')?.textContent || '待跟进',
+    };
+    const res = await fetch(`${API_BASE}/api/reservations/create`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('储存失败');
+    showToast('📦 预订已储存', false, true);
+    document.getElementById('resName').value = '';
+    document.getElementById('resPhone').value = '';
+    document.getElementById('resNote').value = '';
+    document.getElementById('resDueDate').value = '';
+    document.getElementById('resSearch').value = '';
+    document.getElementById('resResults').style.display = 'none';
+    document.getElementById('prodRows').innerHTML = '<div class="prod-row"><input type="text" placeholder="产品名称 / 数量" autocomplete="off"><button class="btn-rm" onclick="rmRow(this)">－</button></div>';
+    document.querySelectorAll('#resSc .chip').forEach((c,i) => c.classList.toggle('sel', i===0));
+  } catch(e) { showToast('失败：'+e.message, true); }
+  finally { setLoading(btn, false); }
+}
+
+// ===== CHIPS =====
+function toggleChip(el) { el.classList.toggle('sel'); }
+function pickChip(el, group) { document.getElementById(group).querySelectorAll('.chip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function getChipValues(groupId) { return Array.from(document.getElementById(groupId).querySelectorAll('.chip.sel')).map(c=>c.textContent.replace('✓','').trim()).filter(Boolean); }
+
+// ===== PRODUCT ROWS =====
+function addRow() {
+  const row = document.createElement('div');
+  row.className = 'prod-row';
+  row.innerHTML = '<input type="text" placeholder="产品名称 / 数量" autocomplete="off"><button class="btn-rm" onclick="rmRow(this)">－</button>';
+  document.getElementById('prodRows').appendChild(row);
+  row.querySelector('input').focus();
+}
+function rmRow(btn) { if (document.querySelectorAll('.prod-row').length > 1) btn.parentElement.remove(); }
+
+// ===== UTILS =====
+function setLoading(btn, on) { btn.disabled=on; btn.classList.toggle('loading',on); }
+function showToast(msg, isErr=false, isOk=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr?' err':isOk?' ok':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
